@@ -1,0 +1,69 @@
+### Variables
+@host = http://localhost:8080
+
+### 1. ChatClient demo - asks the LLM, which can call local @Tool methods
+POST {{host}}/chat
+Content-Type: application/json
+
+{
+  "prompt": "What is 17 + 25? Use the addNumbers tool."
+}
+
+### 2. ChatClient demo - currentTime tool
+POST {{host}}/chat
+Content-Type: application/json
+
+{
+  "prompt": "What is the current time in Asia/Kolkata?"
+}
+
+### 3. ChatClient demo - webSearch tool
+POST {{host}}/chat
+Content-Type: application/json
+
+{
+  "prompt": "Give me a brief competitive analysis of the EV market."
+}
+
+### 4. MCP - open the SSE stream (keep it open in the editor; emits the messages endpoint URL)
+GET {{host}}/sse
+Accept: text/event-stream
+
+### 5. MCP - JSON-RPC: list available tools
+# (Use the sessionId returned by the SSE handshake. Replace YOUR_SESSION_ID below.)
+POST {{host}}/mcp/messages?sessionId=YOUR_SESSION_ID
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list"
+}
+
+### 6. MCP - JSON-RPC: call addNumbers directly
+POST {{host}}/mcp/messages?sessionId=YOUR_SESSION_ID
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "addNumbers",
+    "arguments": { "a": 17, "b": 25 }
+  }
+}
+
+### 7. MCP - JSON-RPC: call currentTime directly
+POST {{host}}/mcp/messages?sessionId=YOUR_SESSION_ID
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "currentTime",
+    "arguments": { "zone": "Asia/Kolkata" }
+  }
+}
